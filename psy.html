@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Readiness & Employment Striving Scale</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--primary);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 { color: var(--secondary); text-align: center; }
+        
+        .section-box {
+            border-left: 5px solid var(--accent);
+            background: #eef7ff;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th { background-color: var(--accent); color: white; }
+
+        .item-row {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        .option-label {
+            font-size: 0.85rem;
+            text-align: center;
+            flex: 1;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+
+        .btn:hover { background: #219150; }
+
+        #resultArea {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid var(--success);
+            border-radius: 8px;
+            background: #f0fff4;
+        }
+
+        .category-header {
+            background: var(--secondary);
+            color: white;
+            padding: 10px;
+            margin-top: 25px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Psychology Practical: Job Readiness Scale</h1>
+    
+    <div class="section-box">
+        <p><strong>Aim:</strong> To construct and standardize a psychological test to measure job readiness among youth.</p>
+        <p><strong>Instructions:</strong> Rate each statement from 1 (Strongly Disagree) to 5 (Strongly Agree).</p>
+    </div>
+
+    <h3>📊 Test Blueprint</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Attribute</th>
+                <th>No. of Items</th>
+                <th>Question Numbers</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Motivation for Employment</td><td>10</td><td>1–10</td></tr>
+            <tr><td>Self-Confidence</td><td>10</td><td>11–20</td></tr>
+            <tr><td>Job Search Behavior</td><td>10</td><td>21–30</td></tr>
+            <tr><td>Career Anxiety</td><td>10</td><td>31–40</td></tr>
+            <tr><td>Persistence</td><td>10</td><td>41–50</td></tr>
+            <tr><td>Perceived Employability</td><td>10</td><td>51–60</td></tr>
+            <tr><td>Mixed Attributes</td><td>20</td><td>61–80</td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <form id="testForm">
+        <div id="questionsContainer">
+            </div>
+
+        <button type="button" class="btn" onclick="calculateScore()">Submit Test & Calculate Result</button>
+    </form>
+
+    <div id="resultArea">
+        <h2>📈 Test Result</h2>
+        <p id="totalScoreText"></p>
+        <p id="interpretationText"></p>
+        <div id="conclusionArea">
+            <strong>Conclusion:</strong> <span id="conclusionText"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // Motivation (1-10)
+        { id: 1, text: "I am highly motivated to secure a job.", r: false },
+        { id: 2, text: "I set clear career goals for myself.", r: false },
+        { id: 3, text: "I actively think about my future career.", r: false },
+        { id: 4, text: "I am willing to work hard to get a job.", r: false },
+        { id: 5, text: "I feel excited about starting my career.", r: false },
+        { id: 6, text: "I lack interest in working.", r: true },
+        { id: 7, text: "I take initiative to improve my career chances.", r: false },
+        { id: 8, text: "I feel driven to achieve success.", r: false },
+        { id: 9, text: "I avoid thinking about my career.", r: true },
+        { id: 10, text: "Getting a job is one of my top priorities.", r: false },
+        // Self-Confidence (11-20)
+        { id: 11, text: "I believe I have the required job skills.", r: false },
+        { id: 12, text: "I feel confident during interviews.", r: false },
+        { id: 13, text: "I can present myself well.", r: false },
+        { id: 14, text: "I trust my abilities.", r: false },
+        { id: 15, text: "I feel capable of handling job responsibilities.", r: false },
+        { id: 16, text: "I doubt my abilities.", r: true },
+        { id: 17, text: "I feel nervous while speaking about my skills.", r: true },
+        { id: 18, text: "I can solve problems effectively.", r: false },
+        { id: 19, text: "I feel confident competing with others.", r: false },
+        { id: 20, text: "I feel unprepared for professional challenges.", r: true },
+        // Job Search Behavior (21-30)
+        { id: 21, text: "I regularly apply for jobs.", r: false },
+        { id: 22, text: "I update my resume frequently.", r: false },
+        { id: 23, text: "I search for job opportunities daily.", r: false },
+        { id: 24, text: "I attend interviews whenever possible.", r: false },
+        { id: 25, text: "I actively build my skills.", r: false },
+        { id: 26, text: "I delay applying for jobs.", r: true },
+        { id: 27, text: "I avoid job portals.", r: true },
+        { id: 28, text: "I seek guidance for career growth.", r: false },
+        { id: 29, text: "I network with others for opportunities.", r: false },
+        { id: 30, text: "I stay informed about job openings.", r: false },
+        // Career Anxiety (31-40)
+        { id: 31, text: "I feel stressed about my career.", r: true },
+        { id: 32, text: "I worry about not getting a job.", r: true },
+        { id: 33, text: "I feel anxious thinking about my future.", r: true },
+        { id: 34, text: "Job competition scares me.", r: true },
+        { id: 35, text: "I feel calm about my career path.", r: false },
+        { id: 36, text: "I overthink my career decisions.", r: true },
+        { id: 37, text: "I feel pressure when discussing jobs.", r: true },
+        { id: 38, text: "I feel relaxed about my future.", r: false },
+        { id: 39, text: "I fear failure in my career.", r: true },
+        { id: 40, text: "I feel mentally stable about my job search.", r: false },
+        // Persistence (41-50)
+        { id: 41, text: "I keep trying even after rejection.", r: false },
+        { id: 42, text: "I do not give up easily.", r: false },
+        { id: 43, text: "I stay consistent in my efforts.", r: false },
+        { id: 44, text: "I handle failures positively.", r: false },
+        { id: 45, text: "I stay focused on my goals.", r: false },
+        { id: 46, text: "I feel like quitting easily.", r: true },
+        { id: 47, text: "I lose motivation after failure.", r: true },
+        { id: 48, text: "I continue despite difficulties.", r: false },
+        { id: 49, text: "I stay determined.", r: false },
+        { id: 50, text: "I feel discouraged quickly.", r: true },
+        // Employability (51-60)
+        { id: 51, text: "I believe I will get a job soon.", r: false },
+        { id: 52, text: "My skills match industry needs.", r: false },
+        { id: 53, text: "I feel employable.", r: false },
+        { id: 54, text: "Employers will find me suitable.", r: false },
+        { id: 55, text: "I have a strong profile.", r: false },
+        { id: 56, text: "I feel less capable than others.", r: true },
+        { id: 57, text: "I believe I stand out among candidates.", r: false },
+        { id: 58, text: "I feel ready for employment.", r: false },
+        { id: 59, text: "My qualifications are sufficient.", r: false },
+        { id: 60, text: "I feel I lack employability.", r: true },
+        // Mixed (61-80)
+        { id: 61, text: "I manage my time well for job preparation.", r: false },
+        { id: 62, text: "I feel stressed when I fail in interviews.", r: true },
+        { id: 63, text: "I take feedback seriously.", r: false },
+        { id: 64, text: "I improve after mistakes.", r: false },
+        { id: 65, text: "I compare myself with others.", r: true },
+        { id: 66, text: "I stay positive during job search.", r: false },
+        { id: 67, text: "I feel pressured by family expectations.", r: true },
+        { id: 68, text: "I adapt to new challenges easily.", r: false },
+        { id: 69, text: "I stay motivated daily.", r: false },
+        { id: 70, text: "I feel confused about career decisions.", r: true },
+        { id: 71, text: "I work on improving my weaknesses.", r: false },
+        { id: 72, text: "I avoid difficult tasks.", r: true },
+        { id: 73, text: "I stay confident even in tough situations.", r: false },
+        { id: 74, text: "I feel lost in my career journey.", r: true },
+        { id: 75, text: "I actively plan my career path.", r: false },
+        { id: 76, text: "I feel overwhelmed by job search.", r: true },
+        { id: 77, text: "I believe effort leads to success.", r: false },
+        { id: 78, text: "I feel discouraged by competition.", r: true },
+        { id: 79, text: "I stay disciplined in my preparation.", r: false },
+        { id: 80, text: "I feel hopeful about my future.", r: false }
+    ];
+
+    const categories = [
+        "Motivation for Employment", "Self-Confidence", "Job Search Behavior", 
+        "Career Anxiety", "Persistence", "Perceived Employability", "Mixed Attributes"
+    ];
+
+    const container = document.getElementById('questionsContainer');
+
+    // Generate HTML for questions
+    questions.forEach((q, index) => {
+        if(index % 10 === 0 && index < 60) {
+            const h = document.createElement('h3');
+            h.className = 'category-header';
+            h.innerText = categories[index/10];
+            container.appendChild(h);
+        } else if (index === 60) {
+            const h = document.createElement('h3');
+            h.className = 'category-header';
+            h.innerText = categories[6];
+            container.appendChild(h);
+        }
+
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.innerHTML = `
+            <p>${q.id}. ${q.text} ${q.r ? '<strong>(R)</strong>' : ''}</p>
+            <div class="options">
+                ${[1,2,3,4,5].map(v => `
+                    <label class="option-label">
+                        <input type="radio" name="q${q.id}" value="${v}" required> <br>${v}
+                    </label>
+                `).join('')}
+            </div>
+        `;
+        container.appendChild(div);
+    });
+
+    function calculateScore() {
+        let totalScore = 0;
+        let allAnswered = true;
+
+        questions.forEach(q => {
+            const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+            if(!selected) {
+                allAnswered = false;
+            } else {
+                let val = parseInt(selected.value);
+                if(q.r) {
+                    val = 6 - val; // Reverse scoring logic: 1->5, 5->1
+                }
+                totalScore += val;
+            }
+        });
+
+        if(!allAnswered) {
+            alert("Please answer all 80 questions before submitting.");
+            return;
+        }
+
+        // Interpretation
+        let level = "";
+        if(totalScore <= 160) level = "Low Job Readiness";
+        else if(totalScore <= 280) level = "Moderate Readiness";
+        else level = "High Readiness";
+
+        // Display Results
+        document.getElementById('resultArea').style.display = 'block';
+        document.getElementById('totalScoreText').innerHTML = `<strong>Total Score:</strong> ${totalScore} / 400`;
+        document.getElementById('interpretationText').innerHTML = `<strong>Interpretation:</strong> This indicates a <u>${level}</u> level of job readiness.`;
+        document.getElementById('conclusionText').innerText = `Based on the responses, the individual shows a ${level.toLowerCase()} profile regarding their career striving and preparedness.`;
+        
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+</script>
+
+</body>
+</html>
